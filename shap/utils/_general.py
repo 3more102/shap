@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import copy
+import operator
 import os
 import re
 import sys
@@ -11,7 +12,6 @@ from typing import TYPE_CHECKING, Any
 import numpy as np
 import numpy.typing as npt
 import pandas as pd
-import scipy.special
 import sklearn
 
 if TYPE_CHECKING:
@@ -37,8 +37,13 @@ def record_import_error(package_name: str, msg: str, e: ImportError) -> None:
 
 def shapley_coefficients(n: int) -> npt.NDArray[Any]:
     out = np.zeros(n, dtype=np.float64)
-    for i in range(n):
-        out[i] = 1 / (n * scipy.special.comb(n - 1, i))
+    n = operator.index(n)
+    # Keep binomial coefficients exact as Python integers to avoid overflow
+    # before the final division. The two symmetric entries have equal weight.
+    combination = 1
+    for i in range((n + 1) // 2):
+        out[i] = out[n - 1 - i] = 1 / (n * combination)
+        combination = combination * (n - 1 - i) // (i + 1)
     return out
 
 
