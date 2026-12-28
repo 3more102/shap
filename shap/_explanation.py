@@ -776,7 +776,8 @@ class Explanation(metaclass=MetaExplanation):
         rng = np.random.RandomState(random_state)
         length = self.shape[0]
         assert length is not None
-        inds = rng.choice(length, size=min(max_samples, length), replace=replace)
+        sample_size = max_samples if replace else min(max_samples, length)
+        inds = rng.choice(length, size=sample_size, replace=replace)
         prev_shape = self.shape
         new_self = self[list(inds)]
         # Replace the __getitem__ entry with "sample" so op_history

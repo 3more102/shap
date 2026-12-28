@@ -43,6 +43,32 @@ def test_explanation_repr():
     )
 
 
+@pytest.mark.parametrize("replace, size", [(True, 5), (False, 2)])
+def test_explanation_sample_count_and_row_alignment(replace, size):
+    values = np.array([[1.0, 2.0], [3.0, 4.0]])
+    data = np.array([[100, 200], [300, 400]])
+    base_values = np.array([10.0, 20.0])
+    instance_names = ["first", "second"]
+    exp = shap.Explanation(
+        values=values,
+        data=data,
+        base_values=base_values,
+        instance_names=instance_names,
+        feature_names=["a", "b"],
+    )
+    expected = np.random.RandomState(7).choice(2, size=size, replace=replace)
+
+    sampled = exp.sample(5, replace=replace, random_state=7)
+
+    assert sampled.shape == (size, 2)
+    np.testing.assert_array_equal(sampled.values, values[expected])
+    np.testing.assert_array_equal(sampled.data, data[expected])
+    np.testing.assert_array_equal(sampled.base_values, base_values[expected])
+    np.testing.assert_array_equal(sampled.instance_names, np.asarray(instance_names)[expected])
+    np.testing.assert_array_equal(sampled.feature_names, ["a", "b"])
+    np.testing.assert_array_equal(exp.values, values)
+
+
 def test_explanation_hstack(random_seed):
     """Checks that `hstack` works as expected with two valid Explanation objects.
     And that it returns an Explanation object.
