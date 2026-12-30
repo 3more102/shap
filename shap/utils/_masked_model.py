@@ -262,7 +262,9 @@ class MaskedModel:
             inds = np.arange(len(self))
 
         # mask each potentially nonzero input in isolation
-        masks = np.zeros(2 * len(inds), dtype=int)
+        # Evaluate the background even for an empty selection so the
+        # returned zero effects retain the model's actual output dimensions.
+        masks = np.zeros(max(1, 2 * len(inds)), dtype=int)
         masks[0] = MaskedModel.delta_mask_noop_value
         last_ind = -1
         for i in range(len(inds)):
