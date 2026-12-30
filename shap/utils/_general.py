@@ -177,7 +177,16 @@ def approximate_interactions(
 def encode_array_if_needed(arr: npt.NDArray[Any], dtype: type[Any] = np.float64) -> npt.NDArray[Any]:
     try:
         return arr.astype(dtype)
-    except ValueError:
+    except (TypeError, ValueError) as error:
+        missing = pd.isna(arr)
+        if np.issubdtype(np.dtype(dtype), np.inexact) and np.any(missing):
+            # Missing values are not categories: retain NaN for the
+            # interaction code's separate missingness calculation.
+            encoded = np.full(arr.shape, np.nan, dtype=dtype)
+            encoded[~missing] = encode_array_if_needed(arr[~missing], dtype=dtype)
+            return encoded
+        if isinstance(error, TypeError):
+            raise
         unique_values = np.unique(arr)
         encoding_dict = {string: index for index, string in enumerate(unique_values)}
         encoded_array = np.array([encoding_dict[string] for string in arr], dtype=dtype)
