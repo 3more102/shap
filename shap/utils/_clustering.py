@@ -57,6 +57,8 @@ def hclust_ordering(
     """A leaf ordering is under-defined, this picks the ordering that keeps nearby samples similar."""
     # compute a hierarchical clustering and return the optimal leaf ordering
     D = scipy.spatial.distance.pdist(X, metric)
+    if len(X) == 1:
+        return np.array([0], dtype=np.int64)
     cluster_matrix = scipy.cluster.hierarchy.complete(D)
     return scipy.cluster.hierarchy.leaves_list(scipy.cluster.hierarchy.optimal_leaf_ordering(cluster_matrix, D))
 
