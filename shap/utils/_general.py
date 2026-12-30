@@ -45,12 +45,12 @@ def shapley_coefficients(n: int) -> npt.NDArray[Any]:
 def convert_name(
     ind: str | int | None,
     shap_values: npt.NDArray[Any] | None,
-    input_names: list[str] | npt.NDArray[Any],
+    input_names: list[str] | npt.NDArray[Any] | None,
 ) -> int | str | None:
     if ind is None:
         return None
     if isinstance(ind, str):
-        nzinds = np.where(np.array(input_names) == ind)[0]
+        nzinds = np.where(np.array(input_names) == ind)[0] if input_names is not None else []
         if len(nzinds) == 0:
             # we allow rank based indexing using the format "rank(int)"
             if ind.startswith("rank("):
