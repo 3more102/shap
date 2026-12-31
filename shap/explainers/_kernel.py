@@ -690,20 +690,27 @@ class KernelExplainer(Explainer):
     def run(self) -> None:
         num_to_run = self.nsamplesAdded * self.N - self.nsamplesRun * self.N
         data = self.synth_data[self.nsamplesRun * self.N : self.nsamplesAdded * self.N, :]
+        sort_order = None
         if self.keep_index:
             index = self.synth_data_index[self.nsamplesRun * self.N : self.nsamplesAdded * self.N]
             index = pd.DataFrame(index, columns=[self.data.index_name])  # type: ignore[union-attr]
             data = pd.DataFrame(data, columns=self.data.group_names)
             data = pd.concat([index, data], axis=1).set_index(self.data.index_name)  # type: ignore[union-attr]
             if self.keep_index_ordered:
-                data = data.sort_index()
+                # Keep a positional permutation, since index labels can be repeated.
+                sort_order = pd.Series(np.arange(len(data)), index=data.index).sort_index(kind="stable").to_numpy()
+                data = data.iloc[sort_order]
         modelOut = self.model.f(data)
         if isinstance(modelOut, (pd.DataFrame, pd.Series)):
             modelOut = modelOut.values
         elif safe_isinstance(modelOut, "tensorflow.python.framework.ops.SymbolicTensor"):
             modelOut = self._convert_symbolic_tensor(modelOut)
 
-        self.y[self.nsamplesRun * self.N : self.nsamplesAdded * self.N, :] = np.reshape(modelOut, (num_to_run, self.D))
+        modelOut = np.reshape(modelOut, (num_to_run, self.D))
+        if sort_order is not None:
+            # Restore mask/background row order before computing weighted expectations.
+            modelOut = modelOut[np.argsort(sort_order)]
+        self.y[self.nsamplesRun * self.N : self.nsamplesAdded * self.N, :] = modelOut
 
         # find the expected value of each output
         self.nsamplesRun = compute_exp_val(
