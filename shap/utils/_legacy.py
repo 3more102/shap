@@ -72,11 +72,8 @@ class InstanceWithIndex(Instance):
         self.column_name = column_name
 
     def convert_to_df(self):
-        index = pd.DataFrame(self.index_value, columns=[self.index_name])
-        data = pd.DataFrame(self.x, columns=self.column_name)
-        df = pd.concat([index, data], axis=1)
-        df = df.set_index(self.index_name)
-        return df
+        index = pd.Index(self.index_value, name=self.index_name)
+        return pd.DataFrame(self.x, columns=self.column_name, index=index)
 
 
 def convert_to_instance_with_index(val, column_name, index_value, index_name):
@@ -207,11 +204,8 @@ class DenseDataWithIndex(DenseData):
         self.index_name = index_name
 
     def convert_to_df(self):
-        data = pd.DataFrame(self.data, columns=self.group_names)
-        index = pd.DataFrame(self.index_value, columns=[self.index_name])
-        df = pd.concat([index, data], axis=1)
-        df = df.set_index(self.index_name)
-        return df
+        index = pd.Index(self.index_value, name=self.index_name)
+        return pd.DataFrame(self.data, columns=self.group_names, index=index)
 
 
 def convert_to_data(val, keep_index=False):

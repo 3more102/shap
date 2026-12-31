@@ -692,9 +692,8 @@ class KernelExplainer(Explainer):
         data = self.synth_data[self.nsamplesRun * self.N : self.nsamplesAdded * self.N, :]
         if self.keep_index:
             index = self.synth_data_index[self.nsamplesRun * self.N : self.nsamplesAdded * self.N]
-            index = pd.DataFrame(index, columns=[self.data.index_name])  # type: ignore[union-attr]
-            data = pd.DataFrame(data, columns=self.data.group_names)
-            data = pd.concat([index, data], axis=1).set_index(self.data.index_name)  # type: ignore[union-attr]
+            index = pd.Index(index, name=self.data.index_name)  # type: ignore[union-attr]
+            data = pd.DataFrame(data, columns=self.data.group_names, index=index)
             if self.keep_index_ordered:
                 data = data.sort_index()
         modelOut = self.model.f(data)
